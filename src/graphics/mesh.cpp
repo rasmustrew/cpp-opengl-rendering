@@ -71,7 +71,7 @@ void Mesh::SetupMesh(const std::vector<Vertex>& vertices, const std::vector<unsi
 	glBindVertexArray(0);
 }
 
-void Mesh::Draw(Shader& shader) {
+void Mesh::Draw(GraphicsShader& shader) {
 	int diffuseNr = 0;
 	int specularNr = 0;
 	for (unsigned int i = 0; i < Textures.size(); i++) {

@@ -42,10 +42,12 @@ namespace {
 		return shader;
 	}
 
-	GLuint CreateShaderProgram(GLuint vertexShader, GLuint fragmentShader) {
+	GLuint CreateShaderProgram(std::vector<GLuint> shaders) {
 		GLuint program = glCreateProgram();
-		glAttachShader(program, vertexShader);
-		glAttachShader(program, fragmentShader);
+		for (GLuint shader : shaders) {
+			glAttachShader(program, shader);
+		};
+
 		glLinkProgram(program);
 
 		GLint success;
@@ -59,33 +61,34 @@ namespace {
 			throw std::runtime_error("ERROR::SHADER::PROGRAM::LINKING_FAILED\n" + infoLog);
 		}
 
-		glDeleteShader(vertexShader);
-		glDeleteShader(fragmentShader);
+		for (GLuint shader : shaders) {
+			glDeleteShader(shader);
+		};
 		return program;
 	}
 
 }
 
 
-Shader::Shader(const char* vertexPath, const char* fragmentPath) {
+GraphicsShader::GraphicsShader(const char* vertexPath, const char* fragmentPath) {
 	std::string vertexCode = ReadShaderSource(vertexPath);
 	std::string fragmentCode = ReadShaderSource(fragmentPath);
 
 	GLuint vertexShader = CreateShader(GL_VERTEX_SHADER, vertexCode.c_str());
 	GLuint fragmentShader = CreateShader(GL_FRAGMENT_SHADER, fragmentCode.c_str());
 
-	ID = CreateShaderProgram(vertexShader, fragmentShader);
+	ID = CreateShaderProgram(std::vector<GLuint>{vertexShader, fragmentShader});
 }
 
-Shader::~Shader() {
+GraphicsShader::~GraphicsShader() {
 	glDeleteProgram(ID);
 }
 
-Shader::Shader(Shader&& other) noexcept : ID(other.ID) {
+GraphicsShader::GraphicsShader(GraphicsShader&& other) noexcept : ID(other.ID) {
 	other.ID = 0;
 }
 
-Shader& Shader::operator=(Shader&& other) noexcept {
+GraphicsShader& GraphicsShader::operator=(GraphicsShader&& other) noexcept {
 	if (this != &other) {
 		glDeleteProgram(ID);
 		ID = other.ID;
@@ -95,64 +98,64 @@ Shader& Shader::operator=(Shader&& other) noexcept {
 }
 
 
-void Shader::Use() {
+void GraphicsShader::Use() {
 	glUseProgram(ID);
 }
 
-void Shader::SetBool(const std::string& name, bool value) const {
+void GraphicsShader::SetBool(const std::string& name, bool value) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniform1i(location, static_cast<int>(value));
 }
 
-void Shader::SetInt(const std::string& name, int value) const {
+void GraphicsShader::SetInt(const std::string& name, int value) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniform1i(location, value);
 }
 
-void Shader::SetUInt(const std::string& name, unsigned int value) const {
+void GraphicsShader::SetUInt(const std::string& name, unsigned int value) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniform1ui(location, value);
 }
 
-void Shader::SetFloat(const std::string& name, float value) const {
+void GraphicsShader::SetFloat(const std::string& name, float value) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniform1f(location, value);
 }
 
-void Shader::SetMat4(const std::string& name, const glm::mat4& mat) const {
+void GraphicsShader::SetMat4(const std::string& name, const glm::mat4& mat) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(mat));
 }
 
-void Shader::SetMat3(const std::string& name, const glm::mat3& mat) const {
+void GraphicsShader::SetMat3(const std::string& name, const glm::mat3& mat) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(mat));
 }
 
-void Shader::SetVec3(const std::string& name, const glm::vec3& vec) const {
+void GraphicsShader::SetVec3(const std::string& name, const glm::vec3& vec) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniform3fv(location, 1, glm::value_ptr(vec));
 }
 
-void Shader::SetVec4(const std::string& name, const glm::vec4& vec) const {
+void GraphicsShader::SetVec4(const std::string& name, const glm::vec4& vec) const {
 	const GLint location = glGetUniformLocation(ID, name.c_str());
 	glUniform4fv(location, 1, glm::value_ptr(vec));
 }
 
-void Shader::SetUniforms(const Camera& camera, float aspectRatio) const {
+void GraphicsShader::SetUniforms(const Camera& camera, float aspectRatio) const {
 	SetVec3("viewPos", camera.GetPosition());
 	SetMat4("view", camera.GetViewMatrix());
 	SetMat4("projection", camera.GetProjectionMatrix(aspectRatio));
 }
 
-void Shader::SetUniforms(const DirectionalLight& dirLight) const {
+void GraphicsShader::SetUniforms(const DirectionalLight& dirLight) const {
 	SetVec3("dirLight.direction", dirLight.Direction);
 	SetVec3("dirLight.ambient", dirLight.Ambient);
 	SetVec3("dirLight.diffuse", dirLight.Diffuse);
 	SetVec3("dirLight.specular", dirLight.Specular);
 }
 
-void Shader::SetUniforms(const SpotLight& spotLight, const Camera& cam) const {
+void GraphicsShader::SetUniforms(const SpotLight& spotLight, const Camera& cam) const {
 	SetVec3("spotLight.ambient", spotLight.Ambient);
 	SetVec3("spotLight.diffuse", spotLight.Diffuse);
 	SetVec3("spotLight.specular", spotLight.Specular);
@@ -161,7 +164,7 @@ void Shader::SetUniforms(const SpotLight& spotLight, const Camera& cam) const {
 	SetVec3("spotLight.position", cam.GetPosition());
 	SetVec3("spotLight.direction", cam.GetFront());
 }
-void Shader::SetUniforms(const PointLight& pointLight, size_t index) const {
+void GraphicsShader::SetUniforms(const PointLight& pointLight, size_t index) const {
 	std::string prefix = "pointLights[" + std::to_string(index) + "]";
 	SetVec3(prefix + ".position", pointLight.Position);
 	SetVec3(prefix + ".ambient", pointLight.Ambient);
@@ -170,4 +173,34 @@ void Shader::SetUniforms(const PointLight& pointLight, size_t index) const {
 	SetFloat(prefix + ".constant", pointLight.Constant);
 	SetFloat(prefix + ".linear", pointLight.Linear);
 	SetFloat(prefix + ".quadratic", pointLight.Quadratic);
+}
+
+ComputeShader::ComputeShader(const char* computePath) {
+	std::string computeCode = ReadShaderSource(computePath);
+
+	GLuint computeShader = CreateShader(GL_COMPUTE_SHADER, computeCode.c_str());
+
+	ID = CreateShaderProgram(std::vector<GLuint>{computeShader});
+}
+
+ComputeShader::~ComputeShader() {
+	glDeleteProgram(ID);
+}
+
+ComputeShader::ComputeShader(ComputeShader&& other) noexcept : ID(other.ID) {
+	other.ID = 0;
+}
+
+ComputeShader& ComputeShader::operator=(ComputeShader&& other) noexcept {
+	if (this != &other) {
+		glDeleteProgram(ID);
+		ID = other.ID;
+		other.ID = 0;
+	}
+	return *this;
+}
+
+
+void ComputeShader::Use() {
+	glUseProgram(ID);
 }

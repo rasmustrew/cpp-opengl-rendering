@@ -13,9 +13,11 @@ find_package(Stb    REQUIRED)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS "src/*.h")
-file(GLOB_RECURSE SHADERS CONFIGURE_DEPENDS "shaders/*.vert" "shaders/*.frag")
+file(GLOB_RECURSE SHADERS CONFIGURE_DEPENDS "shaders/*.vert" "shaders/*.frag" "shaders/*.comp")
 
 add_executable(LearnOpenGL ${SOURCES} ${HEADERS} ${SHADERS})
+# Relink when a shader changes so the POST_BUILD asset copy runs again.
+set_property(TARGET LearnOpenGL APPEND PROPERTY LINK_DEPENDS ${SHADERS})
 
 source_group(TREE "${CMAKE_SOURCE_DIR}/src"     PREFIX "Source Files" FILES ${SOURCES} ${HEADERS})
 source_group(TREE "${CMAKE_SOURCE_DIR}/shaders" PREFIX "Shader Files" FILES ${SHADERS})

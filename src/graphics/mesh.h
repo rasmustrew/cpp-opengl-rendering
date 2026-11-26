@@ -21,7 +21,7 @@ public:
 	Mesh(Mesh&& other) noexcept;
 	Mesh& operator=(Mesh&& other) noexcept;
 
-	void Draw(Shader& shader);
+	void Draw(GraphicsShader& shader);
 private:
 	std::vector<Texture> Textures;
 	GLsizei IndexCount = 0;

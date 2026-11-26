@@ -6,6 +6,10 @@
 #include "graphics/lightSourceCube.h"
 #include "graphics/model.h"
 #include "graphics/shader.h"
+#include "proceduralGeneration/numberAdder.h"
+#include "proceduralGeneration/1dPerlin.h"
+
+#include "random.h"
 
 
 #include <glad/glad.h>
@@ -24,7 +28,7 @@
 
 namespace {
 
-	void RenderLightSource(Shader& lightSourceShader, Camera& cam, LightSourceCube& lightCube, const PointLight& light, float aspectRatio) {
+	void RenderLightSource(GraphicsShader& lightSourceShader, Camera& cam, LightSourceCube& lightCube, const PointLight& light, float aspectRatio) {
 		glm::mat4 model = glm::scale(glm::translate(glm::mat4(1.0f), light.Position), glm::vec3(0.2f));
 		lightSourceShader.Use();
 		lightSourceShader.SetMat4("view", cam.GetViewMatrix());
@@ -43,7 +47,7 @@ int main(int, char* argv[]) {
 		stbi_set_flip_vertically_on_load(true);
 
 		CameraFps cam{};
-		MouseState initialMouseState{ };
+		MouseState initialMouseState{};
 		WindowCallbackData callbackData{ cam, initialMouseState };
 		GLFWwindow* window = SetupWindow();
 		SetupInput(window, callbackData);
@@ -55,15 +59,23 @@ int main(int, char* argv[]) {
 		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_CULL_FACE);
 
+		// -------------- Compute Setup ------------
+
+
+		//NumberAdder numberAdder{};
+		Perlin1D perlin1D{};
+		perlin1D.Run();
+
+
 		// -------------- Scene Setup --------------
 
 
-		Shader lightSourceShader("shaders/mvp.vert", "shaders/colorUniform.frag");
-		Shader defaultShader("shaders/mvpMesh.vert", "shaders/mesh.frag");
-		Shader normalVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/normalVisualisation.frag");
-		Shader depthVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/depthVisualisation.frag");
-		Shader diffuseTextureVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/diffuseTextureVisualisation.frag");
-		Shader lightsVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/lightsVisualisation.frag");
+		GraphicsShader lightSourceShader("shaders/mvp.vert", "shaders/colorUniform.frag");
+		GraphicsShader defaultShader("shaders/mvpMesh.vert", "shaders/mesh.frag");
+		GraphicsShader normalVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/normalVisualisation.frag");
+		GraphicsShader depthVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/depthVisualisation.frag");
+		GraphicsShader diffuseTextureVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/diffuseTextureVisualisation.frag");
+		GraphicsShader lightsVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/lightsVisualisation.frag");
 		depthVisualizationShader.Use();
 		depthVisualizationShader.SetFloat("near", CameraDefaults::NEAR_PLANE);
 		depthVisualizationShader.SetFloat("far", CameraDefaults::FAR_PLANE);
@@ -76,7 +88,7 @@ int main(int, char* argv[]) {
 
 		DirectionalLight directionalLight{};
 		SpotLight spotLight{};
-		LightSourceCube lightCube{ };
+		LightSourceCube lightCube{};
 		lightCube.Setup();
 
 
@@ -107,6 +119,12 @@ int main(int, char* argv[]) {
 
 		while (!glfwWindowShouldClose(window)) {
 
+			// -------------- Procedural Generation ----
+
+			//numberAdder.Run();
+			//perlin1D.Run();
+
+
 			// -------------- Reset Frame --------------
 			glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -125,7 +143,7 @@ int main(int, char* argv[]) {
 
 
 			// -------------- Rendering State --------------
-			Shader& objectShader = shaderSelector.Active();
+			GraphicsShader& objectShader = shaderSelector.Active();
 			objectShader.Use();
 
 			for (size_t i = 0; i < lights.size(); i++) {

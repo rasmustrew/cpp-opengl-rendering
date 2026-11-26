@@ -42,3 +42,5 @@ GLuint TextureFromFile(const char* path, const std::string& directory) {
 	stbi_image_free(data);
 	return textureID;
 }
+
+

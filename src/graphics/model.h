@@ -12,7 +12,7 @@
 class Model {
 public:
 	Model(const std::string& path, std::vector<Texture>& textureCache);
-	void Draw(Shader& shader);
+	void Draw(GraphicsShader& shader);
 private:
 	// model data
 	std::vector<Mesh> Meshes;

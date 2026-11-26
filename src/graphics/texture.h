@@ -11,4 +11,3 @@ struct Texture {
 };
 
 GLuint TextureFromFile(const char* path, const std::string& directory);
-

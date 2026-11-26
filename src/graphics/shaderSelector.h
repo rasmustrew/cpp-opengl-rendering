@@ -6,10 +6,10 @@
 
 class ShaderSelector {
 public:
-	void Add(Shader shader);
-	Shader& Active();
+	void Add(GraphicsShader shader);
+	GraphicsShader& Active();
 	void ProcessInput(GLFWwindow* window);
 private:
-	std::vector<Shader> Shaders;
+	std::vector<GraphicsShader> Shaders;
 	size_t ActiveIndex = 0;
 };

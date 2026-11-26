@@ -39,7 +39,7 @@ Model::Model(const std::string& path, std::vector<Texture>& textureCache)
 	LoadModel(path);
 }
 
-void Model::Draw(Shader& shader) {
+void Model::Draw(GraphicsShader& shader) {
 	for (auto& mesh : Meshes) {
 		mesh.Draw(shader);
 	}

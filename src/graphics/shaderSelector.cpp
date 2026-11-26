@@ -1,11 +1,11 @@
 #include "shaderSelector.h"
 #include <cassert>
 
-void ShaderSelector::Add(Shader shader) {
+void ShaderSelector::Add(GraphicsShader shader) {
 	Shaders.push_back(std::move(shader));
 }
 
-Shader& ShaderSelector::Active() {
+GraphicsShader& ShaderSelector::Active() {
 	assert(!Shaders.empty());
 	return Shaders[ActiveIndex];
 }
