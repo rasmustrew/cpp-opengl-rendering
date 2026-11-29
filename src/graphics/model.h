@@ -17,7 +17,7 @@ private:
 	// model data
 	std::vector<Mesh> Meshes;
 	std::string Directory;
-	std::vector<Texture>& TextureCache;
+	std::vector<Texture> TextureCache;
 
 	void LoadModel(const std::string& path);
 	void ProcessNode(aiNode* node, const aiScene* scene);

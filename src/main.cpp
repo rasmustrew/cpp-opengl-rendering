@@ -8,6 +8,7 @@
 #include "graphics/shader.h"
 #include "proceduralGeneration/numberAdder.h"
 #include "proceduralGeneration/1dPerlin.h"
+#include "graphics/modelStore.h"
 
 #include "random.h"
 
@@ -91,9 +92,9 @@ int main(int, char* argv[]) {
 		LightSourceCube lightCube{};
 		lightCube.Setup();
 
+		ModelStore modelStore{};
+		ModelReference backpack = modelStore.LoadModel("resources/backpack/backpack.obj");
 
-		std::vector<Texture> textureCache;
-		Model backpack("resources/backpack/backpack.obj", textureCache);
 		glm::mat4 backpackTransform = glm::mat4(1.0f);
 		glm::mat3 backpackNormalTransform = glm::transpose(glm::inverse(glm::mat3(backpackTransform)));
 		float backpackShininess = 32.0f;
@@ -158,7 +159,7 @@ int main(int, char* argv[]) {
 			objectShader.SetFloat("shininess", backpackShininess);
 			// -------------- Render Scene --------------
 
-			backpack.Draw(objectShader);
+			modelStore.GetModel(backpack).Draw(objectShader);
 
 			for (auto& light : lights) {
 				RenderLightSource(lightSourceShader, cam, lightCube, light, aspectRatio);
