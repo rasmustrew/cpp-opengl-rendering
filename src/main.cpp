@@ -70,22 +70,10 @@ int main(int, char* argv[]) {
 
 		// -------------- Scene Setup --------------
 
-
 		GraphicsShader lightSourceShader("shaders/mvp.vert", "shaders/colorUniform.frag");
-		GraphicsShader defaultShader("shaders/mvpMesh.vert", "shaders/mesh.frag");
-		GraphicsShader normalVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/normalVisualisation.frag");
-		GraphicsShader depthVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/depthVisualisation.frag");
-		GraphicsShader diffuseTextureVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/diffuseTextureVisualisation.frag");
-		GraphicsShader lightsVisualizationShader("shaders/mvpMesh.vert", "shaders/debugging/lightsVisualisation.frag");
-		depthVisualizationShader.Use();
-		depthVisualizationShader.SetFloat("near", CameraDefaults::NEAR_PLANE);
-		depthVisualizationShader.SetFloat("far", CameraDefaults::FAR_PLANE);
+
 		ShaderSelector shaderSelector{};
-		shaderSelector.Add(std::move(defaultShader));
-		shaderSelector.Add(std::move(normalVisualizationShader));
-		shaderSelector.Add(std::move(depthVisualizationShader));
-		shaderSelector.Add(std::move(diffuseTextureVisualizationShader));
-		shaderSelector.Add(std::move(lightsVisualizationShader));
+
 
 		DirectionalLight directionalLight{};
 		SpotLight spotLight{};

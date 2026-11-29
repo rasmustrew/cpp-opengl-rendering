@@ -5,11 +5,12 @@
 #include <vector>
 
 class ShaderSelector {
-public:
-	void Add(GraphicsShader shader);
-	GraphicsShader& Active();
-	void ProcessInput(GLFWwindow* window);
 private:
 	std::vector<GraphicsShader> Shaders;
 	size_t ActiveIndex = 0;
+public:
+	ShaderSelector();
+	GraphicsShader& Active();
+	void ProcessInput(GLFWwindow* window);
+
 };
