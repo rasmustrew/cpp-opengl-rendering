@@ -13,6 +13,7 @@ class Model {
 public:
 	Model(const std::string& path, std::vector<Texture>& textureCache);
 	void Draw(GraphicsShader& shader);
+	float Shininess = 32.0f;
 private:
 	// model data
 	std::vector<Mesh> Meshes;

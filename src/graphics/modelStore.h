@@ -22,5 +22,5 @@ class ModelStore {
 	std::vector<Model> ModelCache;
 public:
 	ModelReference LoadModel(const std::string& path);
-	Model& GetModel(ModelReference modelReference);
+	Model& GetModel(ModelReference& modelReference);
 };

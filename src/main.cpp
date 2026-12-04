@@ -9,8 +9,11 @@
 #include "proceduralGeneration/numberAdder.h"
 #include "proceduralGeneration/1dPerlin.h"
 #include "graphics/modelStore.h"
-
+#include "ecs/world.h"
+#include "graphics/modelRenderer.h"
 #include "random.h"
+#include "graphics/shaderSelector.h"
+#include "graphics/transform.h"
 
 
 #include <glad/glad.h>
@@ -23,7 +26,7 @@
 #include <iostream>
 #include <array>
 #include <filesystem>
-#include "graphics/shaderSelector.h"
+
 
 
 
@@ -47,9 +50,10 @@ int main(int, char* argv[]) {
 		/// -------------- Platform Setup --------------
 		stbi_set_flip_vertically_on_load(true);
 
-		CameraFps cam{};
+		CameraFps camera{};
+
 		MouseState initialMouseState{};
-		WindowCallbackData callbackData{ cam, initialMouseState };
+		WindowCallbackData callbackData{ camera, initialMouseState };
 		GLFWwindow* window = SetupWindow();
 		SetupInput(window, callbackData);
 
@@ -68,25 +72,43 @@ int main(int, char* argv[]) {
 		perlin1D.Run();
 
 
-		// -------------- Scene Setup --------------
+		// -------------- World Setup --------------
 
+		World world{};
+		ModelStore modelStore{};
+
+
+
+		ModelRenderer modelRenderer{};
+		ShaderSelector shaderSelector{};
 		GraphicsShader lightSourceShader("shaders/mvp.vert", "shaders/colorUniform.frag");
 
-		ShaderSelector shaderSelector{};
-
-
-		DirectionalLight directionalLight{};
-		SpotLight spotLight{};
 		LightSourceCube lightCube{};
 		lightCube.Setup();
 
-		ModelStore modelStore{};
-		ModelReference backpack = modelStore.LoadModel("resources/backpack/backpack.obj");
+		// Backpack
+		Entity backpack = world.CreateEntity();
+		ModelReference backpackModel = modelStore.LoadModel("resources/backpack/backpack.obj");
+		world.AddComponent(backpack, backpackModel);
 
-		glm::mat4 backpackTransform = glm::mat4(1.0f);
-		glm::mat3 backpackNormalTransform = glm::transpose(glm::inverse(glm::mat3(backpackTransform)));
-		float backpackShininess = 32.0f;
+		glm::mat4 backpackTransformBase = glm::mat4(1.0f);
+		glm::mat3 backpackNormalTransform = glm::transpose(glm::inverse(glm::mat3(backpackTransformBase)));
+		Transform backpackTransform{
+			backpackTransformBase,
+			backpackNormalTransform
+		};
+		world.AddComponent(backpack, backpackTransform);
 
+		// Player
+		Entity player = world.CreateEntity();
+
+		// Lights
+		SpotLight spotLight{};
+		world.AddComponent(player, spotLight);
+
+		DirectionalLight directionalLight{};
+		Entity sun = world.CreateEntity();
+		world.AddComponent(sun, directionalLight);
 
 		std::array<PointLight, 4> lights{};
 		const glm::vec3 pointLightPositions[] = {
@@ -97,6 +119,8 @@ int main(int, char* argv[]) {
 		};
 		for (size_t i = 0; i < lights.size(); i++) {
 			lights[i].Position = pointLightPositions[i];
+			Entity entity = world.CreateEntity();
+			world.AddComponent(entity, lights[i]);
 		}
 
 
@@ -128,29 +152,14 @@ int main(int, char* argv[]) {
 			const float aspectRatio = static_cast<float>(fbWidth) / static_cast<float>(fbHeight);
 
 			// -------------- Input --------------
-			ProcessKeyboardInput(window, cam, shaderSelector, deltaTime);
+			ProcessKeyboardInput(window, camera, shaderSelector, deltaTime);
 
 
 			// -------------- Rendering State --------------
-			GraphicsShader& objectShader = shaderSelector.Active();
-			objectShader.Use();
-
-			for (size_t i = 0; i < lights.size(); i++) {
-				objectShader.SetUniforms(lights[i], i);
-			}
-			objectShader.SetInt("numPointLights", static_cast<int>(lights.size()));
-			objectShader.SetUniforms(spotLight, cam);
-			objectShader.SetUniforms(directionalLight);
-			objectShader.SetUniforms(cam, aspectRatio);
-			objectShader.SetMat4("model", backpackTransform);
-			objectShader.SetMat3("normalMatrix", backpackNormalTransform);
-			objectShader.SetFloat("shininess", backpackShininess);
-			// -------------- Render Scene --------------
-
-			modelStore.GetModel(backpack).Draw(objectShader);
+			modelRenderer.Run(shaderSelector.Active(), world, camera, aspectRatio, modelStore);
 
 			for (auto& light : lights) {
-				RenderLightSource(lightSourceShader, cam, lightCube, light, aspectRatio);
+				RenderLightSource(lightSourceShader, camera, lightCube, light, aspectRatio);
 			}
 
 			// ------------- Frame end --------------

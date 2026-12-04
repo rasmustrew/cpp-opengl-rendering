@@ -15,6 +15,6 @@ ModelReference ModelStore::LoadModel(const std::string& path) {
 	return ModelReference{ modelIndex };
 }
 
-Model& ModelStore::GetModel(ModelReference modelReference) {
+Model& ModelStore::GetModel(ModelReference& modelReference) {
 	return this->ModelCache[modelReference.StoreIndex];
 }
