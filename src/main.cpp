@@ -10,7 +10,7 @@
 #include "proceduralGeneration/1dPerlin.h"
 #include "graphics/modelStore.h"
 #include "ecs/world.h"
-#include "graphics/modelRenderer.h"
+#include "graphics/render.h"
 #include "random.h"
 #include "graphics/shaderSelector.h"
 #include "graphics/transform.h"
@@ -27,22 +27,6 @@
 #include <array>
 #include <filesystem>
 
-
-
-
-namespace {
-
-	void RenderLightSource(GraphicsShader& lightSourceShader, Camera& cam, LightSourceCube& lightCube, const PointLight& light, float aspectRatio) {
-		glm::mat4 model = glm::scale(glm::translate(glm::mat4(1.0f), light.Position), glm::vec3(0.2f));
-		lightSourceShader.Use();
-		lightSourceShader.SetMat4("view", cam.GetViewMatrix());
-		lightSourceShader.SetMat4("projection", cam.GetProjectionMatrix(aspectRatio));
-		lightSourceShader.SetMat4("model", model);
-		lightSourceShader.SetVec4("ourColor", glm::vec4(light.Diffuse, 1.0f));
-		lightCube.Draw();
-	}
-
-}
 
 int main(int, char* argv[]) {
 	std::filesystem::current_path(std::filesystem::absolute(argv[0]).parent_path());
@@ -80,6 +64,7 @@ int main(int, char* argv[]) {
 
 
 		ModelRenderer modelRenderer{};
+		LightSourceRenderer lightSourceRenderer{};
 		ShaderSelector shaderSelector{};
 		GraphicsShader lightSourceShader("shaders/mvp.vert", "shaders/colorUniform.frag");
 
@@ -147,20 +132,16 @@ int main(int, char* argv[]) {
 			deltaTime = currentFrame - lastFrame;
 			lastFrame = currentFrame;
 
+			// -------------- Input --------------
 			int fbWidth, fbHeight;
 			glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
 			const float aspectRatio = static_cast<float>(fbWidth) / static_cast<float>(fbHeight);
-
-			// -------------- Input --------------
 			ProcessKeyboardInput(window, camera, shaderSelector, deltaTime);
 
 
 			// -------------- Rendering State --------------
 			modelRenderer.Run(shaderSelector.Active(), world, camera, aspectRatio, modelStore);
-
-			for (auto& light : lights) {
-				RenderLightSource(lightSourceShader, camera, lightCube, light, aspectRatio);
-			}
+			lightSourceRenderer.Run(lightSourceShader, world, camera, aspectRatio, lightCube);
 
 			// ------------- Frame end --------------
 
