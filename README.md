@@ -10,11 +10,12 @@ Running the program opens an interactive scene used to experiment with camera, l
 ## Areas explored
 
 - Separation of mesh, model, and shader responsibilities
-- Camera behaviour and view/projection transforms
+- Camera behaviour and view/projection transforms (including hot swapping cameras)
 - Lighting models (ambient, phong, multiple lights)
 - GPU resource handling (buffers, textures, shader state)
 - Debugging rendering issues and incorrect state
 - Refactoring tutorial code into reusable components
+- Introducing ECS for managing scenes
 
 ## Debug Views
 
@@ -25,9 +26,17 @@ The application includes debug views to visualize intermediate rendering results
 - Diffuse texture visualization  
 - Lights visualization  
 
-Rendering state was inspected using RenderDoc during development.
+These views can be hotswapped via the top row number keys. 
 
 ![Debug Views](resources/debug_views.gif)
+
+## Camera Modes
+
+Camera modes can be hotswapped using the F keys, 
+currently implemented cameras are FPS camera and Glide camera.
+
+## ECS 
+This project uses a Custom ECS developed [here](https://github.com/rasmustrew/ecs-optimisation-experiments)
 
 ## Building
 
