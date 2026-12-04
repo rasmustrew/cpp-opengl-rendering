@@ -8,16 +8,22 @@
 struct MouseState {
 	float LastX = 0;
 	float LastY = 0;
+	float DeltaX = 0;
+	float DeltaY = 0;
 	bool FirstMouse = true;
 };
 
+struct ScrollState {
+	float TotalScrollInFrame = 0;
+};
+
 struct WindowCallbackData {
-	Camera& Cam;
 	MouseState& Mouse;
+	ScrollState& Scroll;
 };
 
 void SetupInput(GLFWwindow* window, WindowCallbackData& callbackData);
 void MouseCallback(GLFWwindow* window, double xpos, double ypos);
 void ScrollCallback(GLFWwindow* window, double xoffset, double yoffset);
-void ProcessKeyboardInput(GLFWwindow* window, Camera& cam, ShaderSelector& shaderSelector, float deltaTime);
+void ProcessInput(GLFWwindow* window, Camera& camera, CameraControllerMode& mode, ShaderSelector& shaderSelector, float deltaTime);
 

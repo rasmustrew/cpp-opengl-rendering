@@ -12,15 +12,16 @@ void ModelRenderer::Run(GraphicsShader& shader, World& world, Camera& camera, fl
 
 	std::vector<std::tuple<Entity, PointLight&>> pointLights = world.Query<PointLight>();
 	for (size_t i = 0; i < pointLights.size(); i++) {
-		shader.SetUniforms(std::get<PointLight&>(pointLights[i]), i);
+		auto [entity, pointLight] = pointLights[i];
+		shader.SetUniforms(pointLight, i);
 	}
 	shader.SetInt("numPointLights", static_cast<int>(pointLights.size()));
 
-	std::tuple<Entity, SpotLight&> player = world.Query<SpotLight>()[0];
-	shader.SetUniforms(std::get<SpotLight&>(player), camera);
+	auto [player, spotLight] = world.Query<SpotLight>()[0];
+	shader.SetUniforms(spotLight, camera);
 
-	std::tuple<Entity, DirectionalLight&> sun = world.Query<DirectionalLight>()[0];
-	shader.SetUniforms(std::get<DirectionalLight&>(sun));
+	auto [sun, directionalLight] = world.Query<DirectionalLight>()[0];
+	shader.SetUniforms(directionalLight);
 	shader.SetUniforms(camera, aspectRatio);
 
 	std::vector<std::tuple<Entity, Transform&, ModelReference& >> models = world.Query<Transform, ModelReference>();

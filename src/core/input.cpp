@@ -14,7 +14,6 @@ void SetupInput(GLFWwindow* window, WindowCallbackData& callbackData) {
 void MouseCallback(GLFWwindow* window, double xpos, double ypos) {
 	WindowCallbackData* data = static_cast<WindowCallbackData*>(glfwGetWindowUserPointer(window));
 	MouseState& state = data->Mouse;
-	Camera& cam = data->Cam;
 
 	float xPos = static_cast<float>(xpos);
 	float yPos = static_cast<float>(ypos);
@@ -26,35 +25,49 @@ void MouseCallback(GLFWwindow* window, double xpos, double ypos) {
 		state.FirstMouse = false;
 	}
 
-	float xoffset = xPos - state.LastX;
-	float yoffset = state.LastY - yPos; // reversed since y-coordinates range from bottom to top
+	state.DeltaX += xPos - state.LastX;
+	state.DeltaY += state.LastY - yPos; // reversed since y-coordinates range from bottom to top
 	state.LastX = xPos;
 	state.LastY = yPos;
-
-	cam.ProcessMouseMovement(xoffset, yoffset);
 }
 
 void ScrollCallback(GLFWwindow* window, double, double yoffset) {
 	WindowCallbackData* data = static_cast<WindowCallbackData*>(glfwGetWindowUserPointer(window));
-	Camera& cam = data->Cam;
-	cam.ProcessMouseScroll(static_cast<float>(yoffset));
+	ScrollState& state = data->Scroll;
+	state.TotalScrollInFrame += static_cast<float>(yoffset);
 }
 
-void ProcessKeyboardInput(GLFWwindow* window, Camera& cam, ShaderSelector& shaderSelector, float deltaTime) {
+
+void ProcessInput(GLFWwindow* window, Camera& camera, CameraControllerMode& mode, ShaderSelector& shaderSelector, float deltaTime) {
+	WindowCallbackData* data = static_cast<WindowCallbackData*>(glfwGetWindowUserPointer(window));
+	MouseState& mouse = data->Mouse;
+	ScrollState& scroll = data->Scroll;
+	ProcessMouseMovement(camera, mode, mouse.DeltaX, mouse.DeltaY);
+	mouse.DeltaX = 0;
+	mouse.DeltaY = 0;
+	ProcessMouseScroll(camera, mode, -scroll.TotalScrollInFrame);
+	scroll.TotalScrollInFrame = 0;
+
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
 		glfwSetWindowShouldClose(window, true);
 	}
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-		cam.ProcessKeyboard(CameraMovement::FORWARD, deltaTime);
+		ProcessKeyboard(camera, mode, CameraMovement::FORWARD, deltaTime);
 	}
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-		cam.ProcessKeyboard(CameraMovement::BACKWARD, deltaTime);
+		ProcessKeyboard(camera, mode, CameraMovement::BACKWARD, deltaTime);
 	}
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-		cam.ProcessKeyboard(CameraMovement::LEFT, deltaTime);
+		ProcessKeyboard(camera, mode, CameraMovement::LEFT, deltaTime);
 	}
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-		cam.ProcessKeyboard(CameraMovement::RIGHT, deltaTime);
+		ProcessKeyboard(camera, mode, CameraMovement::RIGHT, deltaTime);
+	}
+	if (glfwGetKey(window, GLFW_KEY_F1) == GLFW_PRESS) {
+		mode = CameraControllerMode::FPS;
+	}
+	if (glfwGetKey(window, GLFW_KEY_F2) == GLFW_PRESS) {
+		mode = CameraControllerMode::GLIDE;
 	}
 
 	shaderSelector.ProcessInput(window);

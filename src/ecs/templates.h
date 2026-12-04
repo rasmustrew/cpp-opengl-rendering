@@ -41,7 +41,7 @@ struct std::hash<Entity> {
 template<typename T>
 concept ComponentType = std::is_aggregate_v<T> && std::is_standard_layout_v<T> && std::is_trivially_copyable_v<T>;
 
-using Component = std::variant < ModelReference, PointLight, SpotLight, DirectionalLight, Transform >;
+using Component = std::variant < ModelReference, PointLight, SpotLight, DirectionalLight, Transform, Camera >;
 
 template <typename... Ts>
 struct TypeList {};

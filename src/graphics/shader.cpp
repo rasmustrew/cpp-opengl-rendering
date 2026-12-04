@@ -143,7 +143,7 @@ void GraphicsShader::SetVec4(const std::string& name, const glm::vec4& vec) cons
 }
 
 void GraphicsShader::SetUniforms(const Camera& camera, float aspectRatio) const {
-	SetVec3("viewPos", camera.GetPosition());
+	SetVec3("viewPos", camera.Position);
 	SetMat4("view", camera.GetViewMatrix());
 	SetMat4("projection", camera.GetProjectionMatrix(aspectRatio));
 }
@@ -161,8 +161,9 @@ void GraphicsShader::SetUniforms(const SpotLight& spotLight, const Camera& cam) 
 	SetVec3("spotLight.specular", spotLight.Specular);
 	SetFloat("spotLight.cutOff", spotLight.CutOff);
 	SetFloat("spotLight.outerCutOff", spotLight.OuterCutOff);
-	SetVec3("spotLight.position", cam.GetPosition());
-	SetVec3("spotLight.direction", cam.GetFront());
+	SetVec3("spotLight.position", cam.Position);
+	CameraDerived derived = cam.DeriveVectors();
+	SetVec3("spotLight.direction", derived.Front);
 }
 void GraphicsShader::SetUniforms(const PointLight& pointLight, size_t index) const {
 	std::string prefix = "pointLights[" + std::to_string(index) + "]";

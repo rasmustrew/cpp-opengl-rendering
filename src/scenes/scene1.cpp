@@ -33,6 +33,8 @@ void PrepareScene1(World& world, ModelStore& modelStore) {
 
 	// Player
 	Entity player = world.CreateEntity();
+	Camera camera{};
+	world.AddComponent(player, camera);
 
 	// Lights
 	SpotLight spotLight{};

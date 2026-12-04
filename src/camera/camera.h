@@ -20,41 +20,37 @@ enum class CameraMovement {
 	RIGHT
 };
 
-
-class Camera {
-public:
-	glm::vec3 GetPosition() const { return Position; }
-	glm::vec3 GetFront() const { return Front; }
-
-	Camera(glm::vec3 position = glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f), float yaw = CameraDefaults::YAW, float pitch = CameraDefaults::PITCH)
-		: Position(position), Front(glm::vec3(0.0f, 0.0f, -1.0f)), WorldUp(up),
-		  Yaw(yaw), Pitch(pitch), MovementSpeed(CameraDefaults::SPEED), MouseSensitivity(CameraDefaults::SENSITIVITY), Zoom(CameraDefaults::ZOOM) {
-		UpdateCameraVectors();
-	}
-
-	glm::mat4 GetViewMatrix() const;
-
-	virtual glm::mat4 GetProjectionMatrix(float aspectRatio) const = 0;
-
-	virtual ~Camera() = default;
-
-	virtual void ProcessKeyboard(CameraMovement direction, float deltaTime) = 0;
-	virtual void ProcessMouseMovement(float xoffset, float yoffset, bool constrainPitch = true) = 0;
-	virtual void ProcessMouseScroll(float yoffset) = 0;
-
-protected:
-	glm::vec3 Position;
-	glm::vec3 Front;
-	glm::vec3 Up;
-	glm::vec3 Right;
-	glm::vec3 WorldUp;
-	float Yaw;
-	float Pitch;
-	float MovementSpeed;
-	float MouseSensitivity;
-	float Zoom;
-
-	void UpdateCameraVectors();
+enum class CameraControllerMode {
+	FPS,
+	GLIDE
 };
+
+struct CameraDerived {
+	glm::vec3 Front;
+	glm::vec3 Right;
+	glm::vec3 Up;
+};
+
+
+struct Camera {
+public:
+	glm::vec3 Position = glm::vec3(0.0f, 0.0f, 3.0f);
+	glm::vec3 WorldUp = glm::vec3(0.0f, 1.0f, 0.0f);
+	float Yaw = CameraDefaults::YAW;
+	float Pitch = CameraDefaults::PITCH;
+	float MovementSpeed = CameraDefaults::SPEED;
+	float MouseSensitivity = CameraDefaults::SENSITIVITY;
+	float Zoom = CameraDefaults::ZOOM;
+
+	glm::mat4 GetProjectionMatrix(float aspectRatio) const;
+	glm::mat4 GetViewMatrix() const;
+	CameraDerived DeriveVectors() const;
+};
+
+
+
+void ProcessKeyboard(Camera& camera, CameraControllerMode mode, CameraMovement direction, float deltaTime);
+void ProcessMouseMovement(Camera& camera, CameraControllerMode mode, float xoffset, float yoffset, bool constrainPitch = true);
+void ProcessMouseScroll(Camera& camera, CameraControllerMode mode, float yoffset);
 
 

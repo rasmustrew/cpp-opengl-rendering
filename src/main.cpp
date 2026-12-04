@@ -1,4 +1,3 @@
-#include "camera/cameraFps.h"
 #include "core/input.h"
 #include "core/util.h"
 #include "core/window.h"
@@ -33,10 +32,9 @@ int main(int, char* argv[]) {
 		/// -------------- Platform Setup --------------
 		stbi_set_flip_vertically_on_load(true);
 
-		CameraFps camera{};
-
 		MouseState initialMouseState{};
-		WindowCallbackData callbackData{ camera, initialMouseState };
+		ScrollState initialScrollState{};
+		WindowCallbackData callbackData{ initialMouseState, initialScrollState };
 		GLFWwindow* window = SetupWindow();
 		SetupInput(window, callbackData);
 
@@ -56,7 +54,7 @@ int main(int, char* argv[]) {
 
 
 		// -------------- World Setup --------------
-
+		CameraControllerMode cameraMode = CameraControllerMode::FPS;
 		World world{};
 		ModelStore modelStore{};
 		ModelRenderer modelRenderer{};
@@ -96,8 +94,8 @@ int main(int, char* argv[]) {
 			int fbWidth, fbHeight;
 			glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
 			const float aspectRatio = static_cast<float>(fbWidth) / static_cast<float>(fbHeight);
-			ProcessKeyboardInput(window, camera, shaderSelector, deltaTime);
-
+			auto [player, camera] = world.Query<Camera>()[0];
+			ProcessInput(window, camera, cameraMode, shaderSelector, deltaTime);
 
 			// -------------- Rendering State --------------
 			modelRenderer.Run(shaderSelector.Active(), world, camera, aspectRatio, modelStore);
