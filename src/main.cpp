@@ -67,7 +67,6 @@ int main(int, char* argv[]) {
 		LightSourceCube lightCube{};
 		lightCube.Setup();
 
-
 		PrepareScene1(world, modelStore);
 
 

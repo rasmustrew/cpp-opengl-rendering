@@ -6,9 +6,7 @@
 
 void PrepareScene1(World& world, ModelStore& modelStore) {
 	// Backpack
-	Entity backpack = world.CreateEntity();
 	ModelReference backpackModel = modelStore.LoadModel("resources/backpack/backpack.obj");
-	world.AddComponent(backpack, backpackModel);
 
 	glm::mat4 backpackTransformBase = glm::mat4(1.0f);
 	glm::mat3 backpackNormalTransform = glm::transpose(glm::inverse(glm::mat3(backpackTransformBase)));
@@ -16,7 +14,22 @@ void PrepareScene1(World& world, ModelStore& modelStore) {
 		backpackTransformBase,
 		backpackNormalTransform
 	};
+	Entity backpack = world.CreateEntity();
+	world.AddComponent(backpack, backpackModel);
 	world.AddComponent(backpack, backpackTransform);
+
+	glm::mat4 backpackTransformBase2 =
+		glm::translate(glm::mat4(1.0f), glm::vec3(5.0f, 0.0f, 0.0f));
+
+	glm::mat3 backpackNormalTransform2 = glm::transpose(glm::inverse(glm::mat3(backpackTransformBase2)));
+	Transform backpackTransform2{
+		backpackTransformBase2,
+		backpackNormalTransform2
+	};
+
+	Entity backpack2 = world.CreateEntity();
+	world.AddComponent(backpack2, backpackModel);
+	world.AddComponent(backpack2, backpackTransform2);
 
 	// Player
 	Entity player = world.CreateEntity();
