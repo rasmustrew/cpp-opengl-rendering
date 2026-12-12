@@ -5,13 +5,13 @@ float Fade(float t) {
 }
 
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
-// 10 x 1 image
+// 11 x 1 image
 layout(r32f, binding = 0) uniform image1D in_tex;
-// 100 x 1 image
+// 101 x 1 image
 layout(r32f, binding = 1) uniform image1D out_tex;
 
 void main() {
-    // x coordinate (0 to 99)
+    // x coordinate (0 to 100)
     int pos = int( gl_GlobalInvocationID.x );
     float posFloat = float(pos)/10f;
     // Get before pos via integer division

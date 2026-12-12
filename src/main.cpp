@@ -7,6 +7,8 @@
 #include "graphics/shader.h"
 #include "proceduralGeneration/numberAdder.h"
 #include "proceduralGeneration/1dPerlin.h"
+#include "proceduralGeneration/2dPerlin.h"
+#include "proceduralGeneration/heightMap.h"
 #include "graphics/modelStore.h"
 #include "ecs/world.h"
 #include "graphics/render.h"
@@ -49,9 +51,11 @@ int main(int, char* argv[]) {
 
 
 		//NumberAdder numberAdder{};
-		Perlin1D perlin1D{};
-		perlin1D.Run();
-
+		//Perlin1D perlin1D{};
+		//perlin1D.Run();
+		//Perlin2D perlin2D{};
+		//std::array<std::array<float, 101>, 101> perlinResult = perlin2D.Run();
+		HeightMap heightMap{};
 
 		// -------------- World Setup --------------
 		CameraControllerMode cameraMode = CameraControllerMode::FPS;
@@ -100,6 +104,7 @@ int main(int, char* argv[]) {
 			// -------------- Rendering State --------------
 			modelRenderer.Run(shaderSelector.Active(), world, camera, aspectRatio, modelStore);
 			lightSourceRenderer.Run(lightSourceShader, world, camera, aspectRatio, lightCube);
+			heightMap.Draw(shaderSelector.Active(), world, camera, aspectRatio);
 
 			// ------------- Frame end --------------
 

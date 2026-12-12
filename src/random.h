@@ -1,5 +1,5 @@
 #pragma once
-
+#include <array>
 #include <random>
 
 
@@ -18,6 +18,20 @@ inline std::array<float, N> CreateRandomFloatArray(float min, float max) {
 	std::array<float, N> values{};
 	for (size_t i = 0; i < N; ++i) {
 		values[i] = RandomFloat(min, max);
+	}
+	return values;
+}
+
+template <size_t N, size_t M, size_t O>
+inline std::array<std::array<std::array<float, O>, M>, N> CreateRandom2dPerlinNoiseInput(float min, float max) {
+	std::array<std::array<std::array<float, O>, M>, N> values{};
+	for (size_t i = 0; i < N; ++i) {
+		std::array<std::array<float, O>, M> middle{};
+		for (size_t j = 0; j < M; j++) {
+			std::array<float, O> innerMost = CreateRandomFloatArray<O>(min, max);
+			middle[j] = innerMost;
+		}
+		values[i] = middle;
 	}
 	return values;
 }
