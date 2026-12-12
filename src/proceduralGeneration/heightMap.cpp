@@ -70,8 +70,11 @@ HeightMap::HeightMap() {
 
 void HeightMap::Draw(GraphicsShader& shader, World& world, Camera& camera, float aspectRatio) {
 	shader.Use();
-	shader.SetInt("material.numDiffuseTextures", 0);
+	shader.SetInt("material.numDiffuseTextures", 1);
 	shader.SetInt("material.numSpecularTextures", 0);
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, HeightCompute.GetShaderOut());
 
 	std::vector<std::tuple<Entity, PointLight&>> pointLights = world.Query<PointLight>();
 	for (size_t i = 0; i < pointLights.size(); i++) {
