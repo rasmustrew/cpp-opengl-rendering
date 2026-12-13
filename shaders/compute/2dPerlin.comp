@@ -5,17 +5,18 @@ float Fade(float t) {
 }
 
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
-// 11 x 11 image
+// Input gradient grid
 layout(rg32f, binding = 0) uniform image2D in_tex;
-// 101 x 101 image
+// Output noise image
 layout(r32f, binding = 1) uniform image2D out_tex;
 
 void main() {
-    // x coordinate (0 to 100)
-    vec2 pos_output = vec2( gl_GlobalInvocationID.x, gl_GlobalInvocationID.y );
-    vec2 pos_input = pos_output/10f;
-    
-    // Get before pos via integer division
+    ivec2 input_size = imageSize(in_tex);
+    ivec2 output_size = imageSize(out_tex);
+    vec2 pos_output = vec2( gl_GlobalInvocationID.xy);
+    vec2 pos_input = pos_output * vec2(input_size - 1) / vec2(output_size - 1);
+
+    // Find the surrounding gradient-grid positions
     vec2 upper_left_corner_position = floor(pos_input);
     vec2 bottom_left_corner_position = vec2(floor(pos_input.x), ceil(pos_input.y));
     vec2 bottom_right_corner_position = ceil(pos_input);

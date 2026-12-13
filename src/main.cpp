@@ -53,9 +53,9 @@ int main(int, char* argv[]) {
 		//NumberAdder numberAdder{};
 		//Perlin1D perlin1D{};
 		//perlin1D.Run();
-		//Perlin2D perlin2D{};
-		//std::array<std::array<float, 101>, 101> perlinResult = perlin2D.Run();
-		HeightMap heightMap{};
+		//Perlin2D<10, 90> perlin2D{};
+		//perlin2D.Run();
+		HeightMap<20, 500> heightMap{};
 
 		// -------------- World Setup --------------
 		CameraControllerMode cameraMode = CameraControllerMode::FPS;

@@ -6,5 +6,6 @@ in vec3 Normal;
 
 void main()
 {
-    FragColor = vec4(Normal, 1.0);
+    // Normalize to [0, 1] range
+    FragColor = vec4(normalize(Normal) * 0.5 + 0.5, 1.0);
 }   
