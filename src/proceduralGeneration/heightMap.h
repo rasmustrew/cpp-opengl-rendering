@@ -16,7 +16,10 @@ struct TerrainVertex {
 };
 template <std::size_t InputSize, std::size_t OutputSize>
 class HeightMap {
-	Perlin2D<InputSize, OutputSize> HeightCompute{};
+	Perlin2D<InputSize, OutputSize> HeightComputeLayer1{};
+	Perlin2D<InputSize * 2, OutputSize> HeightComputeLayer2{};
+	Perlin2D<InputSize * 4, OutputSize> HeightComputeLayer3{};
+	GLuint HeightTexture;
 	GLuint VertexBuffer{};
 	GLuint VAO{};
 	GLuint EBO{};
@@ -32,8 +35,20 @@ public:
 		static_assert(offsetof(TerrainVertex, Normal) == 16);
 		static_assert(offsetof(TerrainVertex, TexCoords) == 32);
 
-		HeightCompute.Run();
+		HeightComputeLayer1.Run();
+		HeightComputeLayer2.Run();
+		HeightComputeLayer3.Run();
 
+		ComputeShader heightLayerAdder{ "shaders/compute/heightLayerAdder.comp" };
+		HeightTexture = Texture2DPerlinOutput(NULL, OutputSize, OutputSize);
+		glBindImageTexture(0, HeightTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_R32F);
+		glBindImageTexture(1, HeightComputeLayer1.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
+		glBindImageTexture(2, HeightComputeLayer2.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
+		glBindImageTexture(3, HeightComputeLayer3.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
+
+		heightLayerAdder.Use();
+		glDispatchCompute(OutputSize, OutputSize, 1);
+		glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
 		ComputeShader terrainCompute{ "shaders/compute/terrainVertices.comp" };
 
@@ -43,7 +58,7 @@ public:
 		glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(OutputSize * OutputSize * sizeof(TerrainVertex)), NULL, GL_STATIC_DRAW);
 
 		// Bind HeightCompute to an imageTexture in slot 0
-		glBindImageTexture(0, HeightCompute.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
+		glBindImageTexture(0, HeightTexture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
 		// Connect VertexBuffer to the shader's SSBO binding 0
 		glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, VertexBuffer);
 
@@ -98,7 +113,7 @@ public:
 		shader.SetInt("material.numSpecularTextures", 0);
 
 		glActiveTexture(GL_TEXTURE0);
-		glBindTexture(GL_TEXTURE_2D, HeightCompute.GetShaderOut());
+		glBindTexture(GL_TEXTURE_2D, HeightTexture);
 
 		std::vector<std::tuple<Entity, PointLight&>> pointLights = world.Query<PointLight>();
 		for (size_t i = 0; i < pointLights.size(); i++) {
