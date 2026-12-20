@@ -46,7 +46,7 @@ class Perlin2D {
 
 public:
 
-	Perlin2D() : Shader("shaders/compute/2dPerlin.comp") {
+	Perlin2D() : Shader("shaders/compute/perlin.comp") {
 		std::array<std::array<std::array<float, 2>, InputSize>, InputSize> values = CreateRandom2dPerlinNoiseInput<InputSize, InputSize, 2>(-1.0f, 1.0f);
 		for (auto& row : values) {
 			for (auto& gradient : row) {
