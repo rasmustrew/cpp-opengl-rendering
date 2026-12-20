@@ -55,7 +55,9 @@ int main(int, char* argv[]) {
 		//perlin1D.Run();
 		//Perlin2D<10, 90> perlin2D{};
 		//perlin2D.Run();
-		HeightMap<20, 500> heightMap{};
+		constexpr std::array<GLsizei, 2> INPUT_SIZE{ 10, 20 };
+		constexpr std::array<GLsizei, 2> OUTPUT_SIZE{ 500, 1000 };
+		HeightMap <INPUT_SIZE, OUTPUT_SIZE > heightMap{};
 
 		// -------------- World Setup --------------
 		CameraControllerMode cameraMode = CameraControllerMode::FPS;

@@ -14,22 +14,23 @@ struct TerrainVertex {
 	glm::vec4 Normal;
 	glm::vec4 TexCoords;
 };
-template <std::size_t InputSize, std::size_t OutputSize>
+template <std::array<GLsizei, 2> InputSize, std::array<GLsizei, 2> OutputSize>
 class HeightMap {
 	Perlin2D<InputSize, OutputSize> HeightComputeLayer1{};
-	Perlin2D<InputSize * 2, OutputSize> HeightComputeLayer2{};
-	Perlin2D<InputSize * 4, OutputSize> HeightComputeLayer3{};
+	Perlin2D < std::array<GLsizei, 2>{InputSize[0] * 2, InputSize[1] * 2}, OutputSize > HeightComputeLayer2{};
+	Perlin2D < std::array<GLsizei, 2>{InputSize[0] * 4, InputSize[1] * 4}, OutputSize > HeightComputeLayer3{};
 	GLuint HeightTexture;
 	GLuint VertexBuffer{};
 	GLuint VAO{};
 	GLuint EBO{};
 	GLsizei IndexCount{};
-	glm::mat4 Transform{ 1.0f };
+	glm::mat4 Transform{ glm::translate(glm::mat4(1.0f), glm::vec3(10.0f, 0.0f, 10.0f)) };
 	glm::mat3 Normal{ glm::transpose(glm::inverse(glm::mat3(Transform))) };
 public:
 
 	HeightMap() {
-		static_assert(OutputSize > InputSize);
+		static_assert(OutputSize[0] > InputSize[0]);
+		static_assert(OutputSize[1] > InputSize[1]);
 		static_assert(sizeof(TerrainVertex) == 48);
 		static_assert(offsetof(TerrainVertex, Position) == 0);
 		static_assert(offsetof(TerrainVertex, Normal) == 16);
@@ -40,14 +41,14 @@ public:
 		HeightComputeLayer3.Run();
 
 		ComputeShader heightLayerAdder{ "shaders/compute/heightLayerAdder.comp" };
-		HeightTexture = Texture2DPerlinOutput(NULL, OutputSize, OutputSize);
+		HeightTexture = Texture2DPerlinOutput(NULL, OutputSize[0], OutputSize[1]);
 		glBindImageTexture(0, HeightTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_R32F);
 		glBindImageTexture(1, HeightComputeLayer1.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
 		glBindImageTexture(2, HeightComputeLayer2.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
 		glBindImageTexture(3, HeightComputeLayer3.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
 
 		heightLayerAdder.Use();
-		glDispatchCompute(OutputSize, OutputSize, 1);
+		glDispatchCompute(static_cast<GLuint>(OutputSize[0]), static_cast<GLuint>(OutputSize[1]), 1);
 		glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
 		ComputeShader terrainCompute{ "shaders/compute/terrainVertices.comp" };
@@ -55,7 +56,7 @@ public:
 		//Create output buffer for TerrainCompute
 		glGenBuffers(1, &VertexBuffer);
 		glBindBuffer(GL_ARRAY_BUFFER, VertexBuffer);
-		glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(OutputSize * OutputSize * sizeof(TerrainVertex)), NULL, GL_STATIC_DRAW);
+		glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(OutputSize[0] * OutputSize[1] * sizeof(TerrainVertex)), NULL, GL_STATIC_DRAW);
 
 		// Bind HeightCompute to an imageTexture in slot 0
 		glBindImageTexture(0, HeightTexture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
@@ -63,23 +64,25 @@ public:
 		glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, VertexBuffer);
 
 		terrainCompute.Use();
-		glDispatchCompute(OutputSize, OutputSize, 1);
+		glDispatchCompute(static_cast<GLuint>(OutputSize[0]), static_cast<GLuint>(OutputSize[1]), 1);
 
 		glMemoryBarrier(GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT);
 
-		std::vector<unsigned int> indices{};
-		for (unsigned int i = 0; i < (OutputSize - 1); i++) {
-			for (unsigned int j = 0; j < (OutputSize - 1); j++) {
+		std::vector<GLsizei> indices{};
+		for (GLsizei i = 0; i < (OutputSize[0] - 1); i++) {
+			for (GLsizei j = 0; j < (OutputSize[1] - 1); j++) {
 				// First triangle of the grid cell
-				indices.push_back(i + j * OutputSize);
-				indices.push_back(i + (j + 1) * OutputSize);
-				indices.push_back(i + 1 + j * OutputSize);
+				indices.push_back(i + j * OutputSize[0]);
+				indices.push_back(i + (j + 1) * OutputSize[0]);
+				indices.push_back((i + 1) + j * OutputSize[0]);
+
 				// Second triangle of the grid cell
-				indices.push_back(i + (j + 1) * OutputSize);
-				indices.push_back(i + 1 + (j + 1) * OutputSize);
-				indices.push_back(i + 1 + (j * OutputSize));
+				indices.push_back(i + (j + 1) * OutputSize[0]);
+				indices.push_back((i + 1) + (j + 1) * OutputSize[0]);
+				indices.push_back((i + 1) + j * OutputSize[0]);
 			}
 		}
+
 		IndexCount = static_cast<GLsizei>(indices.size());
 
 		glGenVertexArrays(1, &VAO);

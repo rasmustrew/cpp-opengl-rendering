@@ -9,7 +9,7 @@
 
 
 
-GLuint Texture2DPerlinInput(const float* values, int width, int height) {
+GLuint Texture2DPerlinInput(const float* values, GLsizei width, GLsizei height) {
 	GLuint textureID;
 	glGenTextures(1, &textureID);
 	glActiveTexture(GL_TEXTURE0);
@@ -22,7 +22,7 @@ GLuint Texture2DPerlinInput(const float* values, int width, int height) {
 	return textureID;
 }
 
-GLuint Texture2DPerlinOutput(const float* values, int width, int height) {
+GLuint Texture2DPerlinOutput(const float* values, GLsizei width, GLsizei height) {
 	GLuint textureID;
 	glGenTextures(1, &textureID);
 	glActiveTexture(GL_TEXTURE0);
@@ -38,7 +38,7 @@ GLuint Texture2DPerlinOutput(const float* values, int width, int height) {
 
 
 
-template <std::size_t InputSize, std::size_t OutputSize>
+template <std::array<GLsizei, 2> InputSize, std::array<GLsizei, 2> OutputSize>
 class Perlin2D {
 	ComputeShader Shader;
 	GLuint TextureIn;
@@ -46,8 +46,8 @@ class Perlin2D {
 
 public:
 
-	Perlin2D() : Shader("shaders/compute/perlin.comp") {
-		std::array<std::array<std::array<float, 2>, InputSize>, InputSize> values = CreateRandom2dPerlinNoiseInput<InputSize, InputSize, 2>(-1.0f, 1.0f);
+	Perlin2D() : Shader("shaders/compute/perlin2D.comp") {
+		std::array<std::array<std::array<float, 2>, InputSize[1]>, InputSize[0]> values = CreateRandom2dPerlinNoiseInput<InputSize[0], InputSize[1], 2>(-1.0f, 1.0f);
 		for (auto& row : values) {
 			for (auto& gradient : row) {
 				const float length = std::hypot(gradient[0], gradient[1]);
@@ -62,15 +62,15 @@ public:
 			}
 		}
 		Shader.Use();
-		TextureIn = Texture2DPerlinInput(&values[0][0][0], InputSize, InputSize);
-		TextureOut = Texture2DPerlinOutput(nullptr, OutputSize, OutputSize);
+		TextureIn = Texture2DPerlinInput(&values[0][0][0], InputSize[0], InputSize[1]);
+		TextureOut = Texture2DPerlinOutput(nullptr, OutputSize[0], OutputSize[1]);
 	};
 
 	void Run() {
 		Shader.Use();
 		glBindImageTexture(0, TextureIn, 0, GL_FALSE, 0, GL_READ_WRITE, GL_RG32F);
 		glBindImageTexture(1, TextureOut, 0, GL_FALSE, 0, GL_READ_WRITE, GL_R32F);
-		glDispatchCompute(OutputSize, OutputSize, 1);
+		glDispatchCompute(static_cast<GLuint>(OutputSize[0]), static_cast<GLuint>(OutputSize[1]), 1);
 		glMemoryBarrier(GL_ALL_BARRIER_BITS);
 		//Retrieve data
 		//std::array<std::array<float, OutputSize>, OutputSize> result;
