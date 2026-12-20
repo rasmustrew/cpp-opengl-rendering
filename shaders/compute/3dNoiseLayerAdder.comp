@@ -1,0 +1,22 @@
+#version 430 core
+
+
+layout(r32f, binding = 0) uniform image3D out_height;
+
+layout(r32f, binding = 1) uniform image3D in_height_1;
+layout(r32f, binding = 2) uniform image3D in_height_2;
+layout(r32f, binding = 3) uniform image3D in_height_3;
+
+
+layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+
+void main() { 
+
+	ivec3 pos = ivec3( gl_GlobalInvocationID.xyz);
+	float height_1 = imageLoad( in_height_1, pos).r;
+	float height_2 = imageLoad( in_height_2, pos).r;
+	float height_3 = imageLoad( in_height_3, pos).r;
+	float result = height_1 + height_2/2 + height_3/4;
+
+	imageStore( out_height, pos, vec4( result, 0.0, 0.0, 0.0 ) );
+}

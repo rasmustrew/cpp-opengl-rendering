@@ -35,3 +35,21 @@ inline std::array<std::array<std::array<float, O>, M>, N> CreateRandom2dPerlinNo
 	}
 	return values;
 }
+
+template <size_t N, size_t M, size_t O, size_t P>
+inline std::array<std::array<std::array<std::array<float, P>, O>, M>, N> CreateRandom3dPerlinNoiseInput(float min, float max) {
+	std::array<std::array<std::array<std::array<float, P>, O>, M>, N> values{};
+	for (size_t i = 0; i < N; ++i) {
+		std::array<std::array<std::array<float, P>, O>, M> middle{};
+		for (size_t j = 0; j < M; j++) {
+			std::array<std::array<float, P>, O> inner{};
+			for (size_t k = 0; k < O; k++) {
+				std::array<float, P> innerMost = CreateRandomFloatArray<P>(min, max);
+				inner[k] = innerMost;
+			}
+			middle[j] = inner;
+		}
+		values[i] = middle;
+	}
+	return values;
+}

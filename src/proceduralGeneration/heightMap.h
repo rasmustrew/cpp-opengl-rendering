@@ -3,17 +3,13 @@
 #include "../ecs/world.h"
 #include "../camera/camera.h"
 #include "../graphics/shader.h"
+#include "terrain.h"
 #include "heightmap.h"
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 
-struct TerrainVertex {
-	glm::vec4 Position;
-	glm::vec4 Normal;
-	glm::vec4 TexCoords;
-};
 template <std::array<GLsizei, 2> InputSize, std::array<GLsizei, 2> OutputSize>
 class HeightMap {
 	Perlin2D<InputSize, OutputSize> HeightComputeLayer1{};
@@ -40,7 +36,7 @@ public:
 		HeightComputeLayer2.Run();
 		HeightComputeLayer3.Run();
 
-		ComputeShader heightLayerAdder{ "shaders/compute/heightLayerAdder.comp" };
+		ComputeShader heightLayerAdder{ "shaders/compute/2dNoiseLayerAdder.comp" };
 		HeightTexture = Texture2DPerlinOutput(NULL, OutputSize[0], OutputSize[1]);
 		glBindImageTexture(0, HeightTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_R32F);
 		glBindImageTexture(1, HeightComputeLayer1.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
@@ -50,6 +46,7 @@ public:
 		heightLayerAdder.Use();
 		glDispatchCompute(static_cast<GLuint>(OutputSize[0]), static_cast<GLuint>(OutputSize[1]), 1);
 		glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
+		glMemoryBarrier(GL_TEXTURE_FETCH_BARRIER_BIT);
 
 		ComputeShader terrainCompute{ "shaders/compute/terrainVertices.comp" };
 
@@ -113,7 +110,9 @@ public:
 	void Draw(GraphicsShader& shader, World& world, Camera& camera, float aspectRatio) {
 		shader.Use();
 		shader.SetInt("material.numDiffuseTextures", 1);
-		shader.SetInt("material.numSpecularTextures", 0);
+		shader.SetInt("material.numSpecularTextures", 1);
+		shader.SetInt("material.diffuse[0]", 0);
+		shader.SetInt("material.specular[0]", 0);
 
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, HeightTexture);

@@ -13,7 +13,7 @@ float Fade(float t) {
 
 
 float CornerDot(vec2 input_position, vec2 corner_direction) {
-    vec2 corner_position = floor(input_position + corner_direction);
+    vec2 corner_position = min(floor(input_position + corner_direction), vec2(imageSize(in_tex) - 1));
     vec2 value = imageLoad( in_tex, ivec2(corner_position)).rg;
     vec2 dist = input_position - corner_position;
     float dot_value = dot(value, dist);
