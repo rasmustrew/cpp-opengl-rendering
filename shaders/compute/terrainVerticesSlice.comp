@@ -1,0 +1,62 @@
+#version 430 core
+
+//due to alignment and array stride, this will still be 48 bytes total size
+struct TerrainVertex {
+    vec3 position;  // use xyz
+    vec3 normal;    // use xyz
+    vec2 texCoords; // use xy
+};
+
+layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+
+// Input height image
+layout(r32f, binding = 0) uniform image3D in_height;
+uniform float time;
+
+layout(std430, binding = 0) buffer VertexBuffer {
+    TerrainVertex vertices[];
+};
+
+float InterpolatedImageLoad(ivec2 pos_input, ivec3 input_size) {
+    int z0 = int(floor(time));
+    int z1 = (z0 + 1) % input_size.z;
+    float blend = fract(time);
+    float a = imageLoad(in_height, ivec3(pos_input.xy, z0)).r;
+    float b = imageLoad(in_height, ivec3(pos_input.xy, z1)).r;
+    float height = mix(a, b, blend);
+    return height;
+};
+
+void main() {
+    ivec3 input_size = imageSize(in_height);
+   
+
+    float xyScale = 0.1f;
+    ivec2 pos_input = ivec2( gl_GlobalInvocationID.xy );
+
+    float height = InterpolatedImageLoad(pos_input, input_size);
+    
+    vec3 position = vec3(gl_GlobalInvocationID.x * xyScale, height, gl_GlobalInvocationID.y * xyScale);
+
+    //normal, the cross product of the tangents of the x and y neighbours
+    int left  = max(pos_input.x - 1, 0);
+    int right = min(pos_input.x + 1, input_size.x - 1);
+    int up  = max(pos_input.y - 1, 0);
+    int down= min(pos_input.y + 1, input_size.y - 1);
+    float heightRight = InterpolatedImageLoad(ivec2(right, gl_GlobalInvocationID.y), input_size);
+    float heightLeft = InterpolatedImageLoad(ivec2(left, gl_GlobalInvocationID.y), input_size);
+    float heightUp = InterpolatedImageLoad(ivec2(gl_GlobalInvocationID.x, up), input_size);
+    float heightDown = InterpolatedImageLoad(ivec2(gl_GlobalInvocationID.x, down), input_size);
+    vec3 tangentX = vec3(float(right-left) *  xyScale,  heightRight - heightLeft, 0.0);
+    vec3 tangentZ = vec3(0.0, heightUp - heightDown, float(up-down) * xyScale);
+    vec3 normal = normalize(cross(tangentX, tangentZ));
+
+    //texture coordinates
+    vec2 textureCoordinates = (vec2(pos_input.xy) + 0.5)/input_size.xy;
+
+    //write to output
+    uint index = uint(pos_input.y) * uint(input_size.x) + uint(pos_input.x);
+    vertices[index].position = position;
+    vertices[index].normal = normal;
+    vertices[index].texCoords = textureCoordinates;
+}

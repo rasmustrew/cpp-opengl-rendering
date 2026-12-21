@@ -38,6 +38,7 @@ if(MSVC)
         /w44365
         /sdl
     )
+    target_link_options(LearnOpenGL PRIVATE /STACK:8388608)
 endif()
 
 include(CheckIPOSupported)

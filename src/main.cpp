@@ -10,6 +10,7 @@
 #include "proceduralGeneration/2dPerlin.h"
 #include "proceduralGeneration/heightMap.h"
 #include "proceduralGeneration/heightMapSlice.h"
+#include "proceduralGeneration/heightMapTime.h"
 #include "graphics/modelStore.h"
 #include "ecs/world.h"
 #include "graphics/render.h"
@@ -59,9 +60,9 @@ int main(int, char* argv[]) {
 		//constexpr std::array<GLsizei, 2> INPUT_SIZE{ 10, 20 };
 		//constexpr std::array<GLsizei, 2> OUTPUT_SIZE{ 500, 1000 };
 		//HeightMap <INPUT_SIZE, OUTPUT_SIZE > heightMap{};
-		constexpr std::array<GLsizei, 2> INPUT_SIZE{ 10, 10 };
-		constexpr std::array<GLsizei, 2> OUTPUT_SIZE{ 500, 500 };
-		HeightMapSlice <INPUT_SIZE, OUTPUT_SIZE > heightMap{};
+		constexpr std::array<GLsizei, 3> INPUT_SIZE{ 10, 10, 10 };
+		constexpr std::array<GLsizei, 3> OUTPUT_SIZE{ 100, 100, 50 };
+		HeightMapTime <INPUT_SIZE, OUTPUT_SIZE > heightMap{};
 
 		// -------------- World Setup --------------
 		CameraControllerMode cameraMode = CameraControllerMode::FPS;
@@ -110,7 +111,7 @@ int main(int, char* argv[]) {
 			// -------------- Rendering State --------------
 			modelRenderer.Run(shaderSelector.Active(), world, camera, aspectRatio, modelStore);
 			lightSourceRenderer.Run(lightSourceShader, world, camera, aspectRatio, lightCube);
-			heightMap.Draw(shaderSelector.Active(), world, camera, aspectRatio);
+			heightMap.Draw(camera, aspectRatio, deltaTime);
 
 			// ------------- Frame end --------------
 

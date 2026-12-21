@@ -29,7 +29,8 @@ GLuint Texture3DPerlinOutput(const float* values, GLsizei width, GLsizei length,
 	glBindTexture(GL_TEXTURE_3D, textureID);
 
 	// Overwrite min filter to not expect mipmap
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	//glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
 	glTexImage3D(GL_TEXTURE_3D, 0, GL_R32F, width, length, height, 0, GL_RED, GL_FLOAT, values);
 	return textureID;

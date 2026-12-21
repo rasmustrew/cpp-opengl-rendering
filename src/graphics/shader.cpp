@@ -205,3 +205,8 @@ ComputeShader& ComputeShader::operator=(ComputeShader&& other) noexcept {
 void ComputeShader::Use() {
 	glUseProgram(ID);
 }
+
+void ComputeShader::SetFloat(const std::string& name, float value) const {
+	const GLint location = glGetUniformLocation(ID, name.c_str());
+	glUniform1f(location, value);
+}
