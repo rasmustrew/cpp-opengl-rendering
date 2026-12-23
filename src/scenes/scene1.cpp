@@ -31,6 +31,17 @@ void PrepareScene1(World& world, ModelStore& modelStore) {
 	world.AddComponent(backpack2, backpackModel);
 	world.AddComponent(backpack2, backpackTransform2);
 
+	ModelReference cubeModel = modelStore.LoadModel("resources/cube.obj");
+	glm::mat4 cubeTransformBase = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 5.0f, 0.0f));
+	glm::mat3 cubeNormalTransform = glm::transpose(glm::inverse(glm::mat3(cubeTransformBase)));
+	Transform cubeTransform{
+		cubeTransformBase,
+		cubeNormalTransform
+	};
+	Entity cube = world.CreateEntity();
+	world.AddComponent(cube, cubeModel);
+	world.AddComponent(cube, cubeTransform);
+
 	// Player
 	Entity player = world.CreateEntity();
 	Camera camera{};
