@@ -38,7 +38,7 @@ public:
 		HeightComputeLayer3.Run();
 
 		ComputeShader heightLayerAdder{ "shaders/compute/2dNoiseLayerAdder.comp" };
-		HeightTexture = Texture2DPerlinOutput(NULL, OutputSize[0], OutputSize[1]);
+		HeightTexture = Texture2DPerlinOutput(nullptr, OutputSize[0], OutputSize[1]);
 		glBindImageTexture(0, HeightTexture, 0, GL_FALSE, 0, GL_READ_WRITE, GL_R32F);
 		// The GL_FALSE means we read the 3D image as 2D slices, the succeding 0 indicates which z slice to read
 		glBindImageTexture(1, HeightComputeLayer1.GetShaderOut(), 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);
@@ -55,7 +55,7 @@ public:
 		//Create output buffer for TerrainCompute
 		glGenBuffers(1, &VertexBuffer);
 		glBindBuffer(GL_ARRAY_BUFFER, VertexBuffer);
-		glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(OutputSize[0] * OutputSize[1] * sizeof(TerrainVertex)), NULL, GL_STATIC_DRAW);
+		glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(OutputSize[0] * OutputSize[1] * sizeof(TerrainVertex)), nullptr, GL_STATIC_DRAW);
 
 		// Bind HeightCompute to an imageTexture in slot 0
 		glBindImageTexture(0, HeightTexture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R32F);

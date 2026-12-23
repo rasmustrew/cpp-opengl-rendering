@@ -42,7 +42,7 @@ public:
 		HeightComputeLayer3.Run();
 
 		ComputeShader heightLayerAdder{ "shaders/compute/3dNoiseLayerAdder.comp" };
-		HeightTexture = Texture3DPerlinOutput(NULL, OutputSize[0], OutputSize[1], OutputSize[2]);
+		HeightTexture = Texture3DPerlinOutput(nullptr, OutputSize[0], OutputSize[1], OutputSize[2]);
 		glBindImageTexture(0, HeightTexture, 0, GL_TRUE, 0, GL_READ_WRITE, GL_R32F);
 		glBindImageTexture(1, HeightComputeLayer1.GetShaderOut(), 0, GL_TRUE, 0, GL_READ_ONLY, GL_R32F);
 		glBindImageTexture(2, HeightComputeLayer2.GetShaderOut(), 0, GL_TRUE, 0, GL_READ_ONLY, GL_R32F);
@@ -58,7 +58,7 @@ public:
 		//Create output buffer for TerrainCompute
 		glGenBuffers(1, &VertexBuffer);
 		glBindBuffer(GL_ARRAY_BUFFER, VertexBuffer);
-		glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(OutputSize[0] * OutputSize[1] * sizeof(TerrainVertex)), NULL, GL_STATIC_DRAW);
+		glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(OutputSize[0] * OutputSize[1] * sizeof(TerrainVertex)), nullptr, GL_STATIC_DRAW);
 
 
 		std::vector<GLsizei> indices{};
