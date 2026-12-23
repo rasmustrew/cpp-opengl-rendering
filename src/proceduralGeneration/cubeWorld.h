@@ -57,12 +57,18 @@ public:
 		glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_FLOAT, result.data());
 
 		ModelReference cubeModel = modelStore.LoadModel("resources/cube.obj");
+		int sealevel = 15;
 
 		for (int i = 0; i < OutputSize[0]; ++i) {
 			for (int j = 0; j < OutputSize[1]; j++) {
 				for (int k = 0; k < OutputSize[2]; k++) {
 					const size_t resultIndex = static_cast<std::size_t>(i + OutputSize[0] * (j + OutputSize[1] * k));
-					if (result[resultIndex] < 0) {
+					float noiseLevelToBeat = 0.0f;
+					if (j > sealevel) {
+						noiseLevelToBeat += (static_cast<float>((j - sealevel)) / sealevel) * 2;
+					}
+
+					if (result[resultIndex] < noiseLevelToBeat) {
 						continue;
 					}
 
