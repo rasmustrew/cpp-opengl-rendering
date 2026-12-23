@@ -102,43 +102,43 @@ void GraphicsShader::Use() {
 	glUseProgram(ID);
 }
 
-void GraphicsShader::SetBool(const std::string& name, bool value) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetBool(const char* name, bool value) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniform1i(location, static_cast<int>(value));
 }
 
-void GraphicsShader::SetInt(const std::string& name, int value) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetInt(const char* name, int value) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniform1i(location, value);
 }
 
-void GraphicsShader::SetUInt(const std::string& name, unsigned int value) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetUInt(const char* name, unsigned int value) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniform1ui(location, value);
 }
 
-void GraphicsShader::SetFloat(const std::string& name, float value) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetFloat(const char* name, float value) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniform1f(location, value);
 }
 
-void GraphicsShader::SetMat4(const std::string& name, const glm::mat4& mat) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetMat4(const char* name, const glm::mat4& mat) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(mat));
 }
 
-void GraphicsShader::SetMat3(const std::string& name, const glm::mat3& mat) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetMat3(const char* name, const glm::mat3& mat) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(mat));
 }
 
-void GraphicsShader::SetVec3(const std::string& name, const glm::vec3& vec) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetVec3(const char* name, const glm::vec3& vec) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniform3fv(location, 1, glm::value_ptr(vec));
 }
 
-void GraphicsShader::SetVec4(const std::string& name, const glm::vec4& vec) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void GraphicsShader::SetVec4(const char* name, const glm::vec4& vec) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniform4fv(location, 1, glm::value_ptr(vec));
 }
 
@@ -167,13 +167,13 @@ void GraphicsShader::SetUniforms(const SpotLight& spotLight, const Camera& cam) 
 }
 void GraphicsShader::SetUniforms(const PointLight& pointLight, size_t index) const {
 	std::string prefix = "pointLights[" + std::to_string(index) + "]";
-	SetVec3(prefix + ".position", pointLight.Position);
-	SetVec3(prefix + ".ambient", pointLight.Ambient);
-	SetVec3(prefix + ".diffuse", pointLight.Diffuse);
-	SetVec3(prefix + ".specular", pointLight.Specular);
-	SetFloat(prefix + ".constant", pointLight.Constant);
-	SetFloat(prefix + ".linear", pointLight.Linear);
-	SetFloat(prefix + ".quadratic", pointLight.Quadratic);
+	SetVec3((prefix + ".position").c_str(), pointLight.Position);
+	SetVec3((prefix + ".ambient").c_str(), pointLight.Ambient);
+	SetVec3((prefix + ".diffuse").c_str(), pointLight.Diffuse);
+	SetVec3((prefix + ".specular").c_str(), pointLight.Specular);
+	SetFloat((prefix + ".constant").c_str(), pointLight.Constant);
+	SetFloat((prefix + ".linear").c_str(), pointLight.Linear);
+	SetFloat((prefix + ".quadratic").c_str(), pointLight.Quadratic);
 }
 
 ComputeShader::ComputeShader(const char* computePath) {
@@ -206,7 +206,7 @@ void ComputeShader::Use() {
 	glUseProgram(ID);
 }
 
-void ComputeShader::SetFloat(const std::string& name, float value) const {
-	const GLint location = glGetUniformLocation(ID, name.c_str());
+void ComputeShader::SetFloat(const char* name, float value) const {
+	const GLint location = glGetUniformLocation(ID, name);
 	glUniform1f(location, value);
 }
